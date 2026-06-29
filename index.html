@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PrepTrack — SAT Score Tracker & Study Planner</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Inter:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --ink:    #0d0f14;
+      --paper:  #f7f5f0;
+      --mid:    #6b6f7a;
+      --accent: #2563ff;
+      --accent2:#ff5c35;
+      --border: #e0ddd6;
+    }
+
+    body {
+      background: var(--paper);
+      color: var(--ink);
+      font-family: 'Inter', sans-serif;
+      font-size: 16px;
+      line-height: 1.6;
+    }
+
+    /* NAV */
+    nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 48px;
+      border-bottom: 1px solid var(--border);
+    }
+    .logo {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 1.2rem;
+      letter-spacing: -0.03em;
+      color: var(--ink);
+      text-decoration: none;
+    }
+    .logo span { color: var(--accent); }
+    .nav-cta {
+      background: var(--ink);
+      color: var(--paper);
+      font-family: 'Inter', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 500;
+      padding: 10px 20px;
+      border-radius: 6px;
+      text-decoration: none;
+      transition: opacity 0.15s;
+    }
+    .nav-cta:hover { opacity: 0.8; }
+
+    /* HERO */
+    .hero {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 100px 24px 80px;
+      text-align: center;
+    }
+    .eyebrow {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      border-radius: 100px;
+      padding: 4px 14px;
+      margin-bottom: 28px;
+    }
+    h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(2.6rem, 6vw, 4.2rem);
+      font-weight: 800;
+      line-height: 1.08;
+      letter-spacing: -0.04em;
+      margin-bottom: 24px;
+    }
+    h1 em {
+      font-style: normal;
+      color: var(--accent2);
+    }
+    .hero-sub {
+      font-size: 1.1rem;
+      color: var(--mid);
+      max-width: 520px;
+      margin: 0 auto 44px;
+      line-height: 1.7;
+    }
+    .cta-group {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      font-family: 'Inter', sans-serif;
+      font-weight: 500;
+      font-size: 0.95rem;
+      padding: 14px 28px;
+      border-radius: 8px;
+      text-decoration: none;
+      transition: opacity 0.15s;
+    }
+    .btn-primary:hover { opacity: 0.88; }
+    .btn-ghost {
+      background: transparent;
+      color: var(--ink);
+      font-family: 'Inter', sans-serif;
+      font-weight: 500;
+      font-size: 0.95rem;
+      padding: 14px 28px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      text-decoration: none;
+      transition: border-color 0.15s;
+    }
+    .btn-ghost:hover { border-color: var(--ink); }
+
+    /* SCORE VISUAL */
+    .score-visual {
+      max-width: 700px;
+      margin: 64px auto 0;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 32px;
+      box-shadow: 0 4px 32px rgba(0,0,0,0.06);
+    }
+    .score-visual-label {
+      font-size: 0.75rem;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--mid);
+      margin-bottom: 20px;
+      text-align: left;
+    }
+    .scores-row {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .score-card {
+      flex: 1;
+      background: var(--paper);
+      border-radius: 10px;
+      padding: 16px 20px;
+    }
+    .score-card-label { font-size: 0.78rem; color: var(--mid); margin-bottom: 4px; }
+    .score-card-num {
+      font-family: 'Syne', sans-serif;
+      font-size: 2rem;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+    }
+    .score-card-num.up { color: var(--accent); }
+    .score-card-delta { font-size: 0.78rem; color: #22c55e; margin-top: 2px; }
+
+    .progress-section { text-align: left; }
+    .progress-row { margin-bottom: 14px; }
+    .progress-meta { display: flex; justify-content: space-between; font-size: 0.82rem; margin-bottom: 6px; }
+    .progress-meta span:first-child { color: var(--ink); font-weight: 500; }
+    .progress-meta span:last-child { color: var(--mid); }
+    .progress-bar-bg { background: var(--paper); border-radius: 100px; height: 8px; }
+    .progress-bar-fill { height: 8px; border-radius: 100px; background: var(--accent); }
+
+    /* FEATURES */
+    .features {
+      max-width: 1000px;
+      margin: 100px auto;
+      padding: 0 24px;
+    }
+    .section-label {
+      font-size: 0.78rem;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--mid);
+      margin-bottom: 48px;
+      text-align: center;
+    }
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 24px;
+    }
+    .feature-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 28px;
+    }
+    .feature-icon {
+      font-size: 1.5rem;
+      margin-bottom: 14px;
+    }
+    .feature-card h3 {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      letter-spacing: -0.02em;
+    }
+    .feature-card p {
+      font-size: 0.9rem;
+      color: var(--mid);
+      line-height: 1.65;
+    }
+
+    /* SOCIAL PROOF */
+    .proof {
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 60px 24px;
+      text-align: center;
+    }
+    .proof-stat-row {
+      display: flex;
+      justify-content: center;
+      gap: 64px;
+      flex-wrap: wrap;
+    }
+    .proof-stat-num {
+      font-family: 'Syne', sans-serif;
+      font-size: 2.4rem;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      color: var(--ink);
+    }
+    .proof-stat-label { font-size: 0.85rem; color: var(--mid); margin-top: 4px; }
+
+    /* CTA FOOTER */
+    .cta-footer {
+      max-width: 600px;
+      margin: 100px auto;
+      padding: 0 24px;
+      text-align: center;
+    }
+    .cta-footer h2 {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(1.8rem, 4vw, 2.6rem);
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      margin-bottom: 16px;
+    }
+    .cta-footer p { color: var(--mid); margin-bottom: 36px; }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 24px 48px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      color: var(--mid);
+    }
+
+    @media (max-width: 600px) {
+      nav { padding: 16px 20px; }
+      .hero { padding: 60px 20px 48px; }
+      .scores-row { flex-direction: column; }
+      .proof-stat-row { gap: 32px; }
+      footer { flex-direction: column; gap: 8px; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a class="logo" href="#">Prep<span>Track</span></a>
+  <a class="nav-cta" href="#">Get the Template →</a>
+</nav>
+
+<section class="hero">
+  <div class="eyebrow">Notion Template</div>
+  <h1>Stop guessing.<br>Start <em>tracking</em> your SAT.</h1>
+  <p class="hero-sub">A Notion template that combines your study schedule and score history so you always know exactly where you stand — and what to do next.</p>
+  <div class="cta-group">
+    <a class="btn-primary" href="#">Get PrepTrack — $9</a>
+    <a class="btn-ghost" href="#">See what's inside</a>
+  </div>
+
+  <!-- Animated Graph -->
+  <div style="max-width:700px;margin:48px auto 0;background:#fff;border:1px solid var(--border);border-radius:16px;padding:28px 32px;box-shadow:0 4px 32px rgba(0,0,0,0.06);">
+    <div style="font-size:0.75rem;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;color:var(--mid);margin-bottom:16px;text-align:left;">Score progress</div>
+    <svg id="scoreChart" viewBox="0 0 620 220" xmlns="http://www.w3.org/2000/svg" style="width:100%;display:block;">
+      <defs>
+        <clipPath id="chartClip"><rect x="40" y="10" width="560" height="180"/></clipPath>
+        <linearGradient id="chartGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#2563ff" stop-opacity="0.15"/>
+          <stop offset="100%" stop-color="#2563ff" stop-opacity="0.0"/>
+        </linearGradient>
+      </defs>
+      <g stroke="#e0ddd6" stroke-width="0.5">
+        <line x1="40" y1="50" x2="600" y2="50"/>
+        <line x1="40" y1="100" x2="600" y2="100"/>
+        <line x1="40" y1="150" x2="600" y2="150"/>
+      </g>
+      <text x="32" y="54" text-anchor="end" font-size="10" fill="#6b6f7a" font-family="Inter,sans-serif">1500</text>
+      <text x="32" y="104" text-anchor="end" font-size="10" fill="#6b6f7a" font-family="Inter,sans-serif">1350</text>
+      <text x="32" y="154" text-anchor="end" font-size="10" fill="#6b6f7a" font-family="Inter,sans-serif">1200</text>
+      <text x="32" y="195" text-anchor="end" font-size="10" fill="#6b6f7a" font-family="Inter,sans-serif">1050</text>
+      <line x1="40" y1="50" x2="600" y2="50" stroke="#2563ff" stroke-width="1" stroke-dasharray="5,4" opacity="0.35"/>
+      <text x="605" y="54" font-size="9" fill="#2563ff" font-family="Inter,sans-serif" opacity="0.7">Goal</text>
+      <g font-size="10" fill="#6b6f7a" font-family="Inter,sans-serif" text-anchor="middle">
+        <text x="100" y="210">Wk 1</text>
+        <text x="200" y="210">Wk 3</text>
+        <text x="310" y="210">Wk 5</text>
+        <text x="420" y="210">Wk 7</text>
+        <text x="560" y="210">Test day</text>
+      </g>
+      <path id="aFill" clip-path="url(#chartClip)" fill="url(#chartGrad)" d="M100,190 L100,190 Z"/>
+      <path id="aLine" clip-path="url(#chartClip)" fill="none" stroke="#2563ff" stroke-width="2.5" stroke-linecap="round" d="M100,190"/>
+      <circle id="aDot" cx="100" cy="190" r="5" fill="#2563ff"/>
+      <circle id="aPulse" cx="100" cy="190" r="5" fill="none" stroke="#2563ff" stroke-width="1.5" opacity="0"/>
+      <text id="aLabel" x="560" y="38" text-anchor="middle" font-size="12" font-weight="600" fill="#2563ff" font-family="Inter,sans-serif" opacity="0">1500</text>
+      <circle cx="100" cy="190" r="4" fill="#6b6f7a" opacity="0.4"/>
+      <text x="100" y="184" text-anchor="middle" font-size="10" fill="#6b6f7a" font-family="Inter,sans-serif">1020</text>
+    </svg>
+  </div>
+  <script>
+  (function(){
+    const pts=[
+      {x:100,y:190},{x:145,y:185},{x:190,y:176},{x:240,y:163},
+      {x:295,y:146},{x:350,y:124},{x:405,y:101},{x:460,y:78},{x:560,y:52}
+    ];
+    function cubicPath(p){
+      let d=`M${p[0].x},${p[0].y}`;
+      for(let i=1;i<p.length;i++){
+        const prev=p[i-1],cur=p[i];
+        const cpx1=prev.x+(cur.x-prev.x)*0.4;
+        const cpy1=prev.y;
+        const cpx2=cur.x-(cur.x-prev.x)*0.4;
+        const cpy2=cur.y;
+        d+=` C${cpx1},${cpy1} ${cpx2},${cpy2} ${cur.x},${cur.y}`;
+      }
+      return d;
+    }
+    function areaPath(p){
+      return cubicPath(p)+` L${p[p.length-1].x},190 L${p[0].x},190 Z`;
+    }
+    const line=document.getElementById('aLine');
+    const fill=document.getElementById('aFill');
+    const dot=document.getElementById('aDot');
+    const pulse=document.getElementById('aPulse');
+    const label=document.getElementById('aLabel');
+    const total=2200;
+    const start=performance.now();
+    function ease(t){return t<0.5?2*t*t:1-Math.pow(-2*t+2,2)/2;}
+    function frame(now){
+      const raw=Math.min((now-start)/total,1);
+      const t=ease(raw);
+      const count=Math.max(1,Math.round(t*(pts.length-1)));
+      const sub=pts.slice(0,count+1);
+      const last=sub[sub.length-1];
+      line.setAttribute('d',cubicPath(sub));
+      fill.setAttribute('d',areaPath(sub));
+      dot.setAttribute('cx',last.x);
+      dot.setAttribute('cy',last.y);
+      pulse.setAttribute('cx',last.x);
+      pulse.setAttribute('cy',last.y);
+      if(raw>0.85){
+        const p=(raw-0.85)/0.15;
+        label.setAttribute('opacity',p);
+        pulse.setAttribute('opacity',Math.sin(p*Math.PI)*0.7);
+        pulse.setAttribute('r',5+p*10);
+      }
+      if(raw<1) requestAnimationFrame(frame);
+    }
+    const obs=new IntersectionObserver(entries=>{
+      if(entries[0].isIntersecting){obs.disconnect();requestAnimationFrame(frame);}
+    },{threshold:0.3});
+    obs.observe(document.getElementById('scoreChart'));
+  })();
+  </script>
+
+  <!-- Mock UI -->
+  <div class="score-visual">
+    <div class="score-visual-label">My SAT Dashboard</div>
+    <div class="scores-row">
+      <div class="score-card">
+        <div class="score-card-label">Latest Score</div>
+        <div class="score-card-num up">1380</div>
+        <div class="score-card-delta">↑ +80 from last test</div>
+      </div>
+      <div class="score-card">
+        <div class="score-card-label">Target Score</div>
+        <div class="score-card-num">1500</div>
+        <div class="score-card-delta">120 pts to go</div>
+      </div>
+      <div class="score-card">
+        <div class="score-card-label">Test Date</div>
+        <div class="score-card-num" style="font-size:1.4rem">Aug 23</div>
+        <div class="score-card-delta">54 days away</div>
+      </div>
+    </div>
+    <div class="progress-section">
+      <div class="progress-row">
+        <div class="progress-meta"><span>Math</span><span>720 / 800</span></div>
+        <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:90%"></div></div>
+      </div>
+      <div class="progress-row">
+        <div class="progress-meta"><span>Reading & Writing</span><span>660 / 800</span></div>
+        <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:82%; background:#ff5c35"></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="features">
+  <div class="section-label">What's inside</div>
+  <div class="features-grid">
+    <div class="feature-card">
+      <div class="feature-icon">📊</div>
+      <h3>Score Progress Tracker</h3>
+      <p>Log every practice test. See your Math and Reading & Writing scores trend over time in a clean chart view.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">📅</div>
+      <h3>Weekly Study Planner</h3>
+      <p>Schedule study blocks by section. Built around your test date so you always know how many days you have left.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🎯</div>
+      <h3>Weak Areas Log</h3>
+      <p>Track the exact question types you keep missing — linear equations, comma splices, whatever it is — so you fix the right things.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🗂️</div>
+      <h3>Resources Hub</h3>
+      <p>All your Khan Academy links, College Board tests, and books in one place. No more scattered browser tabs.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">✅</div>
+      <h3>Pre-filled Example Data</h3>
+      <p>Doesn't feel empty on day one. Comes loaded with example entries so you can see how it works and replace as you go.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">⚡</div>
+      <h3>Instant Notion Access</h3>
+      <p>One click to duplicate into your Notion workspace. No installs, no accounts, no waiting — just start using it.</p>
+    </div>
+  </div>
+</section>
+
+<section class="proof">
+  <div class="proof-stat-row">
+    <div>
+      <div class="proof-stat-num">+120</div>
+      <div class="proof-stat-label">Average score increase</div>
+    </div>
+    <div>
+      <div class="proof-stat-num">5 min</div>
+      <div class="proof-stat-label">To set up</div>
+    </div>
+    <div>
+      <div class="proof-stat-num">$9</div>
+      <div class="proof-stat-label">One-time, yours forever</div>
+    </div>
+  </div>
+</section>
+
+<section class="cta-footer">
+  <h2>Your score won't track itself.</h2>
+  <p>Get the template, duplicate it into Notion in 5 minutes, and finally have a clear picture of where you're headed.</p>
+  <a class="btn-primary" href="#">Get PrepTrack for $9 →</a>
+</section>
+
+<footer>
+  <span>© 2026 PrepTrack</span>
+  <span>A Notion template by an independent creator</span>
+</footer>
+
+</body>
+</html>
